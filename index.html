@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSR Portal – Sign in</title>
+<meta name="claude:search" content="Login prototype for a Corporate Social Responsibility (CSR) portal. Switch between admin and user sign-in. Both use two steps: email, password and captcha first, then a 6-digit email OTP with resend timer. Green split-screen layout with CSR impact figures. Similar to a government or NGO donor portal login.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+:root{--bg:#F3F7F5;--card:#fff;--ink:#12302E;--mute:#5B7270;--line:#D5E1DD;--brand:#1F7A5C;--brandink:#fff;--accent:#E8A317;--err:#B3261E;--side:#12302E;--sideink:#EAF4F0;--ok:#1F7A5C;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1A19;--card:#14262A;--ink:#E7F2EE;--mute:#9DB5B0;--line:#27403F;--brand:#3FB48A;--brandink:#06201A;--accent:#F0B63A;--err:#FF8A80;--side:#071211;--sideink:#EAF4F0;--ok:#3FB48A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C1A19;--card:#14262A;--ink:#E7F2EE;--mute:#9DB5B0;--line:#27403F;--brand:#3FB48A;--brandink:#06201A;--accent:#F0B63A;--err:#FF8A80;--side:#071211;--sideink:#EAF4F0;--ok:#3FB48A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{display:grid;grid-template-columns:1.05fr 1fr;min-height:100vh}
+.side{background:var(--side);color:var(--sideink);padding:56px 56px 40px;display:flex;flex-direction:column;justify-content:space-between;gap:32px}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:18px}
+.logo i{width:38px;height:38px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#12302E;font-style:normal;font-weight:800}
+.side h1{font-size:clamp(28px,3.4vw,44px);line-height:1.12;margin:0 0 14px;font-weight:800;max-width:15ch}
+.side p{margin:0;color:#B8D0C9;max-width:44ch}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid #2C4A47}
+.stats div{padding:18px 16px 0 0}
+.stats b{display:block;font-size:26px;font-weight:800;color:var(--accent)}
+.stats span{font-size:13px;color:#B8D0C9}
+.main{display:grid;place-items:center;padding:32px 20px}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:22px}
+.tabs button{border:0;background:none;color:var(--mute);font:700 14px Manrope,sans-serif;padding:10px;border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+h2{margin:0 0 4px;font-size:22px;font-weight:800}
+.sub{margin:0 0 20px;color:var(--mute);font-size:14px}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=tel]{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:500 15px Manrope,sans-serif}
+input:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.row{display:flex;gap:8px}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--brand);font:700 13px Manrope,sans-serif;padding:7px 9px;cursor:pointer}
+.cap{display:flex;gap:8px;align-items:center}
+.cap .q{flex:0 0 auto;background:var(--bg);border:1px dashed var(--mute);border-radius:9px;padding:11px 14px;font-weight:800;letter-spacing:.5px}
+.cap button{flex:0 0 auto;border:1px solid var(--line);background:none;color:var(--ink);border-radius:9px;padding:11px;cursor:pointer;font-size:15px}
+.btn{width:100%;margin-top:20px;border:0;border-radius:9px;background:var(--brand);color:var(--brandink);font:800 15px Manrope,sans-serif;padding:13px;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.link{background:none;border:0;color:var(--brand);font:700 13px Manrope,sans-serif;cursor:pointer;padding:0}
+.err{color:var(--err);font-size:13px;margin-top:8px;min-height:18px}
+.hint{background:var(--bg);border-left:3px solid var(--accent);padding:10px 12px;border-radius:6px;font-size:13px;color:var(--mute);margin-top:16px}
+.hint b{color:var(--ink)}
+.otp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
+.otp input{text-align:center;font-size:22px;font-weight:800;padding:12px 0}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mute)}
+.done{text-align:center;padding:12px 0}
+.done .tick{width:56px;height:56px;border-radius:50%;background:var(--ok);color:var(--brandink);display:grid;place-items:center;font-size:28px;margin:0 auto 14px}
+[hidden]{display:none!important}
+.theme{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:5;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font:700 12px Manrope,sans-serif;cursor:pointer}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}.side{padding:28px 22px;gap:18px}.side h1{font-size:26px}.stats b{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<button class="theme" id="themeBtn" type="button">Light / dark</button>
+<div class="wrap">
+  <aside class="side">
+    <div class="logo"><i>C</i> CSR Connect</div>
+    <div>
+      <h1>Track every rupee given back to the community.</h1>
+      <p>Sign in to manage projects, approve fund releases and follow field progress across districts.</p>
+    </div>
+    <div class="stats">
+      <div><b>128</b><span>Active projects</span></div>
+      <div><b>₹14.2 Cr</b><span>Funds deployed</span></div>
+      <div><b>46,300</b><span>Beneficiaries</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="card" aria-live="polite">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tAdmin" aria-selected="true" type="button">Admin</button>
+        <button role="tab" id="tUser" aria-selected="false" type="button">User</button>
+      </div>
+
+      <!-- ADMIN -->
+      <div id="admin">
+        <h2 id="cH">Admin sign in</h2>
+        <p class="sub" id="cS">Step 1 of 2: enter your email and password. We then send an OTP to your email.</p>
+        <label for="aEmail">Work email</label>
+        <input id="aEmail" type="email" autocomplete="username" placeholder="name@company.com">
+        <label for="aPass">Password</label>
+        <div class="pw"><input id="aPass" type="password" autocomplete="current-password" placeholder="Enter password"><button type="button" id="showPw">Show</button></div>
+        <label for="aCap">Captcha</label>
+        <div class="cap"><span class="q" id="capQ"></span><input id="aCap" type="text" inputmode="numeric" placeholder="Answer"><button type="button" id="capR" aria-label="New captcha">↻</button></div>
+        <div class="err" id="aErr" role="alert"></div>
+        <button class="btn" id="aGo" type="button">Continue to OTP</button>
+        <div class="meta"><button class="link" type="button" id="forgot">Forgot password?</button><span>Locks after 5 failed tries</span></div>
+        <div class="hint" id="cHint">Demo: <b>admin@csr.demo</b> / <b>Admin@123</b></div>
+      </div>
+
+      <!-- USER: otp -->
+      <div id="uOtp" hidden>
+        <h2>Enter the OTP</h2>
+        <p class="sub">Step 2 of 2: we sent a 6-digit code to <b id="shownMob"></b>. <button class="link" type="button" id="chg">Back to sign in</button></p>
+        <div class="otp" id="boxes"></div>
+        <div class="err" id="oErr" role="alert"></div>
+        <button class="btn" id="verify" type="button" disabled>Verify and sign in</button>
+        <div class="meta"><span id="timer"></span><button class="link" type="button" id="resend" hidden>Resend OTP</button></div>
+        <div class="hint">Demo OTP: <b>123456</b>. It expires in 5 minutes, with 3 attempts.</div>
+      </div>
+
+      <!-- DONE -->
+      <div id="done" class="done" hidden>
+        <div class="tick">✓</div>
+        <h2 id="doneT"></h2>
+        <p class="sub" id="doneS"></p>
+        <button class="btn" id="out" type="button">Sign out</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const views=['admin','uOtp','done'];
+let role='admin';const CRED={admin:{e:'admin@csr.demo',p:'Admin@123'},user:{e:'user@csr.demo',p:'User@123'}};
+function show(v){views.forEach(x=>$(x).hidden=x!==v);$('tAdmin').parentElement.hidden=(v==='done')}
+function tab(t){role=t;$('tAdmin').setAttribute('aria-selected',t==='admin');$('tUser').setAttribute('aria-selected',t==='user');
+  const A=t==='admin';$('cH').textContent=A?'Admin sign in':'User sign in';
+  $('cS').textContent=A?'Step 1 of 2: CSR officers and programme managers enter email and password. An OTP follows.':'Step 1 of 2: donors, NGO partners and volunteers enter email and password. An OTP follows.';
+  $('cHint').innerHTML=A?'Demo: <b>admin@csr.demo</b> / <b>Admin@123</b>':'Demo: <b>user@csr.demo</b> / <b>User@123</b>';
+  $('aErr').textContent='';cap();show('admin')}
+$('tAdmin').onclick=()=>tab('admin');$('tUser').onclick=()=>tab('user');
+
+// Theme
+$('themeBtn').onclick=()=>{const d=document.documentElement,dark=matchMedia('(prefers-color-scheme:dark)').matches;const cur=d.dataset.theme||(dark?'dark':'light');d.dataset.theme=cur==='dark'?'light':'dark'};
+
+// Admin
+let a,b,fails=0;
+function cap(){a=2+Math.floor(Math.random()*8);b=2+Math.floor(Math.random()*8);$('capQ').textContent=a+' + '+b+' = ?';$('aCap').value=''}
+cap();$('capR').onclick=cap;
+$('showPw').onclick=()=>{const p=$('aPass'),s=p.type==='password';p.type=s?'text':'password';$('showPw').textContent=s?'Hide':'Show'};
+$('forgot').onclick=()=>{$('aErr').style.color='var(--mute)';$('aErr').textContent='A reset link would be sent to your registered email.'};
+$('aGo').onclick=()=>{
+  const e=$('aEmail').value.trim(),p=$('aPass').value,c=$('aCap').value.trim(),er=$('aErr');er.style.color='';
+  if(fails>=5){er.textContent='Account locked. Contact your system administrator.';return}
+  if(!/^\S+@\S+\.\S+$/.test(e)){er.textContent='Enter a valid work email.';return}
+  if(!p){er.textContent='Enter your password.';return}
+  if(+c!==a+b){er.textContent='Captcha answer is incorrect. Try the new one.';cap();return}
+  if(e.toLowerCase()==='admin@csr.demo'&&p==='Admin@123'){fails=0;er.textContent='';
+    startOtp(e)}
+  else{fails++;er.textContent='Email or password is incorrect. '+(5-fails)+' tries left.';cap()}
+};
+
+// User OTP
+const boxes=$('boxes');
+for(let i=0;i<6;i++){const x=document.createElement('input');x.type='text';x.inputMode='numeric';x.maxLength=1;x.autocomplete=i?'off':'one-time-code';x.setAttribute('aria-label','Digit '+(i+1));boxes.appendChild(x)}
+const bx=[...boxes.children];let tries=0,tick;
+const code=()=>bx.map(x=>x.value).join('');
+const upd=()=>{$('verify').disabled=code().length!==6};
+bx.forEach((x,i)=>{
+  x.oninput=()=>{x.value=x.value.replace(/\D/g,'');if(x.value&&bx[i+1])bx[i+1].focus();upd()};
+  x.onkeydown=e=>{if(e.key==='Backspace'&&!x.value&&bx[i-1]){bx[i-1].focus()}if(e.key==='Enter'&&!$('verify').disabled)$('verify').click()};
+  x.onpaste=e=>{const t=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);if(!t)return;e.preventDefault();[...t].forEach((c,k)=>bx[k].value=c);bx[Math.min(t.length,5)].focus();upd()};
+});
+function timer(){let s=30;$('resend').hidden=true;$('timer').textContent='Resend in 0:30';clearInterval(tick);
+  tick=setInterval(()=>{s--;if(s<=0){clearInterval(tick);$('timer').textContent='';$('resend').hidden=false}else $('timer').textContent='Resend in 0:'+String(s).padStart(2,'0')},1000)}
+function startOtp(e){const p=e.split('@');$('shownMob').textContent=p[0].slice(0,2)+'•••@'+p[1];
+  tries=0;bx.forEach(x=>x.value='');upd();$('oErr').textContent='';show('uOtp');bx[0].focus();timer()};
+$('chg').onclick=()=>{clearInterval(tick);show('admin')};
+$('resend').onclick=()=>{bx.forEach(x=>x.value='');upd();tries=0;$('oErr').style.color='var(--mute)';$('oErr').textContent='A new OTP has been sent.';bx[0].focus();timer()};
+$('verify').onclick=()=>{
+  const er=$('oErr');er.style.color='';
+  if(code()==='123456'){clearInterval(tick);$('doneT').textContent=role==='admin'?'Welcome, Admin':'Welcome back';$('doneS').textContent='Password and OTP verified. Redirecting to the CSR '+(role==='admin'?'admin':'user')+' dashboard in a real build.';show('done')}
+  else{tries++;bx.forEach(x=>x.value='');upd();
+    if(tries>=3){er.textContent='Too many wrong attempts. Request a new OTP.';bx.forEach(x=>x.disabled=true);$('verify').disabled=true;setTimeout(()=>bx.forEach(x=>x.disabled=false),0);clearInterval(tick);$('timer').textContent='';$('resend').hidden=false}
+    else{er.textContent='That OTP is incorrect. '+(3-tries)+' attempt'+(tries===2?'':'s')+' left.';bx[0].focus()}}
+};
+$('out').onclick=()=>{$('aPass').value='';$('aEmail').value='';tab('admin')};
+</script>
+</body>
+</html>
